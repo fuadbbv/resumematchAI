@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResumeMatch AI</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="logo-mark" aria-hidden="true">RM</div>
+    <div>
+      <div class="logo-name">ResumeMatch AI</div>
+      <div class="logo-subtitle">Truthful job fit workspace</div>
+    </div>
+  </header>
+
+  <nav class="tab-bar" aria-label="Main sections">
+    <button class="tab-btn active" data-tab="analysis" type="button">Analyze Match</button>
+    <button class="tab-btn" data-tab="resume" type="button">Tailored Resume</button>
+    <button class="tab-btn" data-tab="cover" type="button">Cover Letter</button>
+    <button class="tab-btn" data-tab="settings" type="button">Settings</button>
+  </nav>
+
+  <main>
+    <section id="pane-analysis" class="tab-pane active">
+      <div class="panel">
+        <p class="pane-description">Open a job posting page, then compare the visible job description with your saved CV.</p>
+        <label class="field-label compact" for="analysis-provider-select">Analysis LLM</label>
+        <select id="analysis-provider-select" class="field-input">
+          <option value="openai">OpenAI</option>
+          <option value="claude">Claude</option>
+        </select>
+        <button id="analyze-btn" class="btn btn-primary btn-full" type="button">Analyze Match</button>
+        <div id="analysis-history-tabs" class="mini-tab-bar hidden" aria-label="Analysis history"></div>
+        <div id="analysis-status" class="status hidden" role="status"></div>
+      </div>
+      <div id="analysis-result" class="result-container hidden"></div>
+    </section>
+
+    <section id="pane-resume" class="tab-pane">
+      <div class="panel">
+        <p class="pane-description">Generate a job-aligned resume using only facts from your saved CV.</p>
+        <label class="field-label compact" for="resume-provider-select">Resume LLM</label>
+        <select id="resume-provider-select" class="field-input">
+          <option value="openai">OpenAI</option>
+          <option value="claude">Claude</option>
+        </select>
+        <button id="gen-resume-btn" class="btn btn-primary btn-full" type="button">Generate Tailored Resume</button>
+        <div id="resume-version-tabs" class="mini-tab-bar hidden" aria-label="Tailored resume versions"></div>
+        <div id="resume-status" class="status hidden" role="status"></div>
+      </div>
+      <div id="resume-result" class="result-container hidden"></div>
+      <div id="resume-actions" class="action-row hidden">
+        <button id="analyze-tailored-resume-btn" class="btn btn-primary" type="button">Analyze This CV</button>
+        <button id="copy-resume-btn" class="btn btn-secondary" type="button">Copy</button>
+        <button id="download-resume-docx-btn" class="btn btn-secondary" type="button">DOCX</button>
+        <button id="download-resume-pdf-btn" class="btn btn-secondary" type="button">PDF</button>
+      </div>
+    </section>
+
+    <section id="pane-cover" class="tab-pane">
+      <div class="panel">
+        <p class="pane-description">Draft a truthful cover letter grounded in your CV and aligned to the current job posting.</p>
+        <label class="field-label compact" for="cover-provider-select">Cover Letter LLM</label>
+        <select id="cover-provider-select" class="field-input">
+          <option value="openai">OpenAI</option>
+          <option value="claude">Claude</option>
+        </select>
+        <button id="gen-cover-btn" class="btn btn-primary btn-full" type="button">Generate Cover Letter</button>
+      </div>
+      <div id="cover-result" class="result-container hidden"></div>
+      <div id="cover-actions" class="action-row hidden">
+        <button id="copy-cover-btn" class="btn btn-secondary" type="button">Copy</button>
+        <button id="download-cover-pdf-btn" class="btn btn-secondary" type="button">Download PDF</button>
+      </div>
+    </section>
+
+    <section id="pane-settings" class="tab-pane">
+      <div class="panel">
+        <label class="field-label" for="resume-input">
+          CV
+          <span>Paste your CV or upload PDF, DOCX, DOC, or TXT. Long, detailed CV text is fine.</span>
+        </label>
+        <textarea id="resume-input" class="field-textarea" rows="10" spellcheck="false" placeholder="Paste your CV text here"></textarea>
+        <div class="textarea-footer">
+          <span id="resume-char-count" class="char-count"></span>
+          <label class="upload-label" for="resume-file">Upload file</label>
+          <input id="resume-file" type="file" accept=".pdf,.docx,.doc,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword,text/plain" hidden />
+        </div>
+        <div id="resume-quality" class="status hidden" role="status"></div>
+        <button id="save-resume-btn" class="btn btn-primary btn-full" type="button">Save CV</button>
+      </div>
+
+      <div class="panel">
+        <label class="field-label" for="provider-select">
+          Active LLM
+          <span>Keys are stored locally in this browser.</span>
+        </label>
+        <div class="provider-toggle" role="radiogroup" aria-label="Active LLM provider">
+          <label><input type="radio" name="provider" value="openai" checked /> OpenAI</label>
+          <label><input type="radio" name="provider" value="claude" /> Claude</label>
+        </div>
+
+        <label class="field-label" for="openai-key">OpenAI API key</label>
+        <input id="openai-key" class="field-input" type="password" autocomplete="off" placeholder="sk-..." />
+        <label class="field-label" for="claude-key">Claude API key</label>
+        <input id="claude-key" class="field-input" type="password" autocomplete="off" placeholder="sk-ant-..." />
+        <button id="save-keys-btn" class="btn btn-primary btn-full" type="button">Save API Settings</button>
+      </div>
+
+      <div id="settings-status" class="status hidden" role="status"></div>
+      <p class="disclaimer">Your CV and API keys stay in chrome.storage.local. The extension sends your saved CV and extracted job text only to the LLM provider you select.</p>
+    </section>
+  </main>
+
+  <script src="storage.js"></script>
+  <script src="fileParsers.js"></script>
+  <script src="download.js"></script>
+  <script src="llm.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
